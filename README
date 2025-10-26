@@ -1,0 +1,93 @@
+Svaicovschi Bogdan-Gabriel 312 CA 
+Tema 3- image editor
+
+tipuri de date definite și folosite în cod
+	struct rgb_struct - semnifică un pixel color
+	matrice - de fapt reprezintă un pixel dintr-o matrice
+	        - în toate cele 3 forme posibile ale imaginii;
+	imagine - în care stocam imaginea propriu zisa, mărimea
+	        - tipul și selecția dată din comenzi;
+int main(void)
+	- Declară variabila de tip imagine cu care lucrăm ;
+	- Citește comenzile de la tastatură linie cu linie,
+	- da mai departe comanda in functia select_command(...);
+	- în functie de ce returnează select_command(...), se va afișa dacă
+	- comanda este invalidă (primește -1),
+	- respectiv se termină codul (primește 0)
+	- returnează 0 dacă codul a fost parcurs cu succes;
+
+int select_command(char *command, imagine *maininfo)
+	- acceptă ca parametrii o comandă și imaginea pe care să efectueze comanda;
+	- se obține primul cuvant din comandă cu sscanf și se apelează funcția aferentă comenzii (în functie de caz, trimițându-se mai departe restul comenzii fără primul cuvânt) de tip: selected_<comanda>
+	- (excepție: EXIT, în cazul în care se apelează funcția de dealocare):
+		-selected_load(...)
+		-selected_select(...)
+		-selected_crop(...)
+		-selected_histogram(...)
+		-selected_rotate(...)
+		-selected_qualize(...)
+		-selected_apply(...)
+	
+
+	- returneaza 1 dacă a transmis datele mai departe unei funcții
+	- returneaza 0 dacă a întâmpinat comanda "EXIT"
+	- returneaza -1 dacă nu a fost gasită comanda
+
+void select_load(char *arg, iamgine *info)
+	- verifica integritatea comenzii
+	- trimite mai departe în load() cu numele fișierului din arg
+
+int load(char *file_name, imagine *info)
+	- verifică ce tip de fișier citește și tipul imaginii
+	- in funcție de fișier apelează 2 funcții:
+	- binary_read(...) - citește din fișier binar
+	- txt_read(...) - citește din fișier txt
+	- returnează -1 dacă nu există fișierul de citire și afișează msj de eroare
+	- returnează 1 în restul cazurilor
+	
+int selected_save(char *arg, imagine* info)
+	- salvează imaginea *info în fișierul primit ca prim argument
+	- în caz că [ascii] apare, scrie txt prin intermediul funcției txt_write(...);
+	- în caz alternativ, scrie binar prin intermediul funcției binary_write(...);
+	- returnează -1 în cazul unul caz de eroare - și afișează mesaj de eroare
+	- returnează 1 dacă a realizat scrierea
+
+int selected_crop(char *arg, imagine *info)
+	- creeaza o nouă imagine doar din selecția din info
+	- salvăm noua imagine în info->img
+	- elementele de selecție din info sunt setate la întreaga imagine
+	- returnează -1 în caz de eroare și afișează mesaj de eroare
+	- returnează 0  în cazul bun
+	
+int selected_equalize(imagine *info)
+	- verifică dacă se poate realiza operația
+	- realizează egalizarea imaginii
+	- returnază -1 în caz de eroare - și afișează mesaj de eroare
+	- returnează 0 dacă se execută comanda
+
+int selected_histogram(char *arg, imagine *info)
+	- verifică validitatea comenzii
+	- verifică dacă se poate realiza operația
+	- returnează -1 în caz de eroare și afișează mesaj de eroare
+	- realizează histograma și returnează 0;
+
+int selected_rotate(char *arg, imagine *info)
+	- verifică validitatea comenzii
+	- returnează -1 și în caz de eroare afișează mesaj de eroare
+	- verifică de câte ori trebuie să învârtă la dreapta imaginea 
+	- pentru a ajunge la rotirea cerută (datorită periodicității)
+	- apelează square_selection_90right(...) în cazul în care se 
+	- rotește la dreapta imaginea care a fost selectată ca pătrat
+	- apelează whole_body_90right(...) în cazul în care  se
+	- rotește la dreapta imaginea dacă e selectată complet
+	- returnează 0 după ce a fost realizată rotirea;
+
+int selected_apply(char *arg, imagine* info)
+	- verifică validitatea comenzii
+	- creează kernelul necesar al aplicației după argumentele comenzii
+	- se aplică kernelul pe selecția dată
+	- kernelul se creează cu una din comenzile:
+		- sharpen()
+		- blur()
+		- gaussian_blur()
+		- edge()
